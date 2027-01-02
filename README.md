@@ -15,6 +15,9 @@ src/mocks/MockV3Aggregator.sol     本地 Chainlink 喂价
 test/                              单元、升级、集成测试
 script/Deploy.s.sol                部署 NFT + 代理
 script/Upgrade.s.sol               升级到 V2
+scripts/interact.ethers.mjs        Ethers.js 交互脚本
+scripts/interact.viem.mjs          Viem 交互脚本
+frontend/                          Vite 前端
 ```
 
 依赖通过 Foundry 子模块安装在 `lib/`：
@@ -127,3 +130,37 @@ forge script script/Upgrade.s.sol:Upgrade --rpc-url $SEPOLIA_RPC_URL --broadcast
 ```
 
 部署脚本会打印 `touch3fishNFT`、实现合约和代理地址。交互时请使用代理地址。
+
+## 交互脚本
+
+对应参考项目的 Ethers.js / Viem 脚本。先编译并导出 ABI：
+
+```shell
+forge build
+npm install
+npm run export-abi
+```
+
+设置 `AUCTION_ADDRESS`、`RPC_URL` 后查询合约：
+
+```shell
+export AUCTION_ADDRESS=0xYourProxyAddress
+export RPC_URL=http://127.0.0.1:8545
+npm run interact:ethers
+npm run interact:viem
+```
+
+详细说明见 [scripts/README.md](scripts/README.md)。
+
+## 前端
+
+```shell
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+浏览器打开 `http://127.0.0.1:5173`。本地默认连接 Anvil，并使用 `Deploy.s.sol` 在全新 Anvil 上的确定性地址。页面支持连接钱包、查看出价、管理员开拍、ETH/USDC 出价、到期结算，以及 MockUSDC 水龙头。
+
+如果重新部署后地址变化，把 `.env` 里的 `VITE_AUCTION_ADDRESS`、`VITE_NFT_ADDRESS`、`VITE_USDC_ADDRESS` 改成脚本打印的地址。
